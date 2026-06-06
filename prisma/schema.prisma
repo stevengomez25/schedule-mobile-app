@@ -1,0 +1,39 @@
+// skedleweb/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Fíjate que aquí ya NO hay ninguna línea de "url"
+}
+
+model Trainer {
+  id             String   @id @default(cuid())
+  name           String
+  specialization String
+  slots          Slot[]
+}
+
+model Slot {
+  id          String   @id @default(cuid())
+  startTime   DateTime
+  endTime     DateTime
+  status      String   @default("available") // available, reserved, contacting, confirmed
+  trainerId   String
+  trainer     Trainer  @relation(fields: [trainerId], references: [id])
+  booking     Booking?
+}
+
+model Booking {
+  id            String  @id @default(cuid())
+  slotId        String  @unique
+  slot          Slot    @relation(fields: [slotId], references: [id])
+  clientName    String
+  clientPhone   String
+  clientAddress String
+  paymentMethod String
+  clientAge     Int
+  interest      String  // Fuerza, HIIT, Funcional, etc.
+}
